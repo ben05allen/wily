@@ -2034,7 +2034,7 @@ dependencies = [
 
 [[package]]
 name = "wily_backend"
-version = "2.0.0-alpha.1"
+version = "2.0.0-alpha.2"
 dependencies = [
  "arrow",
  "compact_str",

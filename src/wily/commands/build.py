@@ -138,20 +138,18 @@ def build(config: WilyConfig, archiver: Archiver, operators: list[Operator]) -> 
                 for i, revision in enumerate(revisions):
                     if i == 0:
                         seed_task = progress.add_task("Analyzing seed", total=1)
-                        progress.start_task(seed_task)
-
                         seed_loc = analyze_revision_with_index(index, revision, archiver_instance, config)
 
-                        progress.stop_task(seed_task)
                         if any(op.name == "raw" for op in operators):
                             logger.info(f"Seed revision has {seed_loc:,} lines of code.")
                         logger.info("Indexed seed revision in %f seconds.", progress.tasks[seed_task].elapsed)
+                        progress.advance(seed_task)
                         continue
                     elif i == 1:
                         task_id = progress.add_task("Analyzing revisions", total=len(revisions) - 1)
 
                     analyze_revision_with_index(index, revision, archiver_instance, config)
-                    progress.advance(task_id)  # type: ignore
+                    progress.advance(task_id)
 
     except Exception as e:
         logger.error("Failed to build cache: %s: '%s'", type(e), e)
