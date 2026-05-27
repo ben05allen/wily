@@ -14,6 +14,8 @@ import pytest
 from click.testing import CliRunner
 from git.repo.base import Repo
 from git.util import Actor
+from rich.console import Console
+from rich.progress import Progress
 
 import wily.__main__ as main
 from wily.archivers import ALL_ARCHIVERS
@@ -109,6 +111,50 @@ def test_build(tmpdir, cache_path):
         assert rows[1]["revision"] == commit.hexsha
         assert "loc" in rows[1]
         assert rows[1]["loc"] == 1  # One line of code in root
+
+
+def test_build_progress(tmpdir, cache_path):
+    """
+    Test that build works in a basic repository.
+    """
+    repo = Repo.init(path=tmpdir)
+    tmppath = pathlib.Path(tmpdir)
+
+    # Write a test file to the repo
+    with open(tmppath / "test.py", "w") as test_txt:
+        test_txt.write("import abc")
+
+    index = repo.index
+    index.add(["test.py"])
+
+    author = Actor("An author", "author@example.com")
+    committer = Actor("A committer", "committer@example.com")
+
+    _ = index.commit("basic test", author=author, committer=committer)
+
+    with open(tmppath / "test.py", "a") as test_txt:
+        test_txt.write("\nfoo = 1")
+    index.add(["test.py"])
+    _ = index.commit("second test", author=author, committer=committer)
+
+    with open(tmppath / "test.py", "a") as test_txt:
+        test_txt.write("\nbar = 2")
+    index.add(["test.py"])
+    _ = index.commit("third test", author=author, committer=committer)
+
+    repo.close()
+
+    runner = CliRunner()
+    test_progress = Progress(console=Console(quiet=True))
+    with patch("wily.commands.build.Progress", return_value=test_progress):
+        _ = runner.invoke(
+            main.cli,
+            ["--debug", "--path", tmpdir, "--cache", cache_path, "build", "test.py"],
+        )
+
+    assert len(test_progress.tasks) == 2
+    assert test_progress.tasks[0].finished, "Seed task should be finished"
+    assert test_progress.tasks[1].finished, "Revisions task should be finished"
 
 
 def test_build_with_config(tmpdir, cache_path):

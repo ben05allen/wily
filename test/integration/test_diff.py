@@ -1008,9 +1008,7 @@ def test_diff_with_revision_parameter(tmpdir):
     file_entry = next((e for e in data if e["file"] == "src/test.py"), None)
     assert file_entry is not None, f"Expected src/test.py in output: {data}"
     assert "complexity" in file_entry["metrics"], f"Expected complexity metric: {file_entry}"
-    assert file_entry["metrics"]["complexity"]["after"] > file_entry["metrics"]["complexity"]["before"], (
-        f"Expected complexity to increase: {file_entry['metrics']['complexity']}"
-    )
+    assert file_entry["metrics"]["complexity"]["after"] > file_entry["metrics"]["complexity"]["before"], f"Expected complexity to increase: {file_entry['metrics']['complexity']}"
 
     # Run diff against revision 2 (commit 2) - default behavior (latest)
     result = runner.invoke(
@@ -1025,9 +1023,7 @@ def test_diff_with_revision_parameter(tmpdir):
     file_entry = next((e for e in data if e["file"] == "src/test.py"), None)
     assert file_entry is not None, f"Expected src/test.py in output: {data}"
     assert "complexity" in file_entry["metrics"], f"Expected complexity metric: {file_entry}"
-    assert file_entry["metrics"]["complexity"]["after"] > file_entry["metrics"]["complexity"]["before"], (
-        f"Expected complexity to increase: {file_entry['metrics']['complexity']}"
-    )
+    assert file_entry["metrics"]["complexity"]["after"] > file_entry["metrics"]["complexity"]["before"], f"Expected complexity to increase: {file_entry['metrics']['complexity']}"
 
     repo.close()
 
